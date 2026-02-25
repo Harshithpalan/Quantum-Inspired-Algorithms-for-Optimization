@@ -1,0 +1,16 @@
+{
+    "name": "quantum-inspired-optimization",
+    "version": "1.0.0",
+    "description": "Quantum-Inspired Algorithms for Optimization",
+    "scripts": {
+        "dev": "concurrently \"npm run dev --prefix frontend\" \"backend\\venv\\Scripts\\python.exe -m uvicorn backend.main:app --reload --port 8000\"",
+        "backend": "backend\\venv\\Scripts\\python.exe -m uvicorn backend.main:app --reload --port 8000",
+        "install-all": "npm install --prefix frontend && backend\\venv\\Scripts\\pip.exe install -r backend/requirements.txt"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "devDependencies": {
+        "concurrently": "^9.2.1"
+    }
+}

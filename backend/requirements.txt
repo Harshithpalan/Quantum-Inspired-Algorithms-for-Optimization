@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+pydantic
+numpy
+scipy
+python-multipart
+pydantic-settings
+python-dotenv
