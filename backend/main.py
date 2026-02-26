@@ -9,7 +9,10 @@ from . import models, schemas, database
 from .solvers.simulated_annealing import SimulatedAnnealingSolver
 from .solvers.quantum_inspired import QuantumInspiredSolver
 
-models.Base.metadata.create_all(bind=database.engine)
+try:
+    models.Base.metadata.create_all(bind=database.engine)
+except Exception as e:
+    print(f"Metadata creation failed (expected on some serverless platforms): {e}")
 
 app = FastAPI(title="Quantum-Inspired TSP Solver API")
 
