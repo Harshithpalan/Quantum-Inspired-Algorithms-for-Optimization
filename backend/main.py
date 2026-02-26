@@ -1,13 +1,21 @@
+import os
+import sys
 from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from typing import List
 import json
 
-from .core.config import settings
-from . import models, schemas, database
-from .solvers.simulated_annealing import SimulatedAnnealingSolver
-from .solvers.quantum_inspired import QuantumInspiredSolver
+# Ensure the root project directory is in sys.path for absolute imports on Vercel
+current_dir = os.path.dirname(os.path.abspath(__file__))
+parent_dir = os.path.dirname(current_dir)
+if parent_dir not in sys.path:
+    sys.path.insert(0, parent_dir)
+
+from backend.core.config import settings
+from backend import models, schemas, database
+from backend.solvers.simulated_annealing import SimulatedAnnealingSolver
+from backend.solvers.quantum_inspired import QuantumInspiredSolver
 
 try:
     models.Base.metadata.create_all(bind=database.engine)

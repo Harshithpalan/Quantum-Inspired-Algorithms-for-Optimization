@@ -52,7 +52,9 @@ const App = () => {
             const res = await axios.post(`${API_BASE}/problems/seed`);
             setProblems(res.data);
             if (res.data.length > 0) {
-                setSelectedProblem(res.data[0]);
+                // Determine which one to select (prefer Geometric Circle or first one)
+                const target = res.data.find(p => p.name === "Geometric Circle") || res.data[0];
+                setSelectedProblem(target);
             }
         } catch (err) {
             console.error("Error seeding problems", err);
@@ -136,6 +138,7 @@ const App = () => {
                             const nextIdx = bestPath[(i + 1) % bestPath.length];
                             const c1 = cities[cityIdx];
                             const c2 = cities[nextIdx];
+                            if (!c1 || !c2) return null; // Defensive check
                             return (
                                 <motion.line
                                     initial={{ pathLength: 0, opacity: 0 }}
@@ -301,7 +304,7 @@ const App = () => {
                         </div>
                         <div className="chart-container">
                             <ResponsiveContainer width="100%" height="100%">
-                                <LineChart data={iterations}>
+                                <LineChart data={iterations} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                                     <defs>
                                         <linearGradient id="lineGradient" x1="0" y1="0" x2="0" y2="1">
                                             <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
@@ -322,6 +325,7 @@ const App = () => {
                                         tickLine={false}
                                         axisLine={false}
                                         domain={['auto', 'auto']}
+                                        width={40}
                                     />
                                     <Tooltip
                                         contentStyle={{
@@ -336,6 +340,7 @@ const App = () => {
                                     <Line
                                         type="monotone"
                                         dataKey="distance"
+                                        name="Distance"
                                         stroke="hsl(var(--primary))"
                                         strokeWidth={3}
                                         dot={false}
