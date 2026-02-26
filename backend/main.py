@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks
+from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from typing import List
@@ -16,6 +16,9 @@ except Exception as e:
 
 app = FastAPI(title="Quantum-Inspired TSP Solver API")
 
+# Define the router
+router = APIRouter()
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -24,7 +27,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get("/")
+@router.get("/")
 async def root():
     return {
         "status": "ok", 
@@ -35,7 +38,7 @@ async def root():
         }
     }
 
-@app.post("/problems", response_model=schemas.Problem)
+@router.post("/problems", response_model=schemas.Problem)
 def create_problem(problem: schemas.ProblemCreate, db: Session = Depends(database.get_db)):
     db_problem = models.Problem(name=problem.name, cities=problem.cities)
     db.add(db_problem)
@@ -43,7 +46,7 @@ def create_problem(problem: schemas.ProblemCreate, db: Session = Depends(databas
     db.refresh(db_problem)
     return db_problem
 
-@app.post("/problems/seed", response_model=List[schemas.Problem])
+@router.post("/problems/seed", response_model=List[schemas.Problem])
 def seed_problems(db: Session = Depends(database.get_db)):
     import random
     import math
@@ -84,11 +87,11 @@ def seed_problems(db: Session = Depends(database.get_db)):
         
     return created_problems
 
-@app.get("/problems", response_model=List[schemas.Problem])
+@router.get("/problems", response_model=List[schemas.Problem])
 def get_problems(db: Session = Depends(database.get_db)):
     return db.query(models.Problem).all()
 
-@app.get("/problems/{problem_id}", response_model=schemas.Problem)
+@router.get("/problems/{problem_id}", response_model=schemas.Problem)
 def get_problem(problem_id: int, db: Session = Depends(database.get_db)):
     p = db.query(models.Problem).filter(models.Problem.id == problem_id).first()
     if not p:
@@ -132,7 +135,7 @@ def run_solver_task(run_id: int, problem_id: int, algorithm: str, params: dict):
     db.commit()
     db.close()
 
-@app.post("/runs", response_model=schemas.Run)
+@router.post("/runs", response_model=schemas.Run)
 def start_run(run: schemas.RunCreate, background_tasks: BackgroundTasks, db: Session = Depends(database.get_db)):
     db_run = models.Run(
         problem_id=run.problem_id,
@@ -147,13 +150,17 @@ def start_run(run: schemas.RunCreate, background_tasks: BackgroundTasks, db: Ses
     
     return db_run
 
-@app.get("/runs/{run_id}", response_model=schemas.Run)
+@router.get("/runs/{run_id}", response_model=schemas.Run)
 def get_run(run_id: int, db: Session = Depends(database.get_db)):
     r = db.query(models.Run).filter(models.Run.id == run_id).first()
     if not r:
         raise HTTPException(status_code=404, detail="Run not found")
     return r
 
-@app.get("/runs/{run_id}/iterations", response_model=List[schemas.IterationBase])
+@router.get("/runs/{run_id}/iterations", response_model=List[schemas.IterationBase])
 def get_run_iterations(run_id: int, db: Session = Depends(database.get_db)):
     return db.query(models.Iteration).filter(models.Iteration.run_id == run_id).order_by(models.Iteration.iteration_num).all()
+
+# Include the router twice: once with prefix (for Vercel) and once without (for local dev)
+app.include_router(router, prefix="/api")
+app.include_router(router)
